@@ -1,0 +1,73 @@
+name: Build Debug APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_full:
+        description: "Also attempt assembleFullDebug (requires external out/overlays* package sets)"
+        required: false
+        type: boolean
+        default: false
+  push:
+    branches:
+      - main
+    paths:
+      - "app-android/**"
+      - "switcher/**"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK (platform 37.0 & build-tools 37.0.0)
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-37.0 build-tools;37.0.0"
+
+      - name: Make gradlew executable
+        run: chmod +x app-android/gradlew
+
+      - name: Build OneOS Probe Debug APK
+        working-directory: app-android
+        env:
+          GH_PACKAGES_USER: ${{ github.actor }}
+          GH_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew assembleProbeDebug --no-daemon
+
+      - name: Upload OneOS Probe Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneOS-Probe-Debug-APK
+          path: app-android/app/build/outputs/apk/probe/debug/*.apk
+          if-no-files-found: error
+
+      - name: Build OneOS Full Debug APK (optional)
+        if: ${{ inputs.build_full == true }}
+        working-directory: app-android
+        env:
+          GH_PACKAGES_USER: ${{ github.actor }}
+          GH_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew assembleFullDebug --no-daemon
+
+      - name: Upload OneOS Full Debug APK artifact
+        if: ${{ inputs.build_full == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneOS-Full-Debug-APK
+          path: app-android/app/build/outputs/apk/full/debug/*.apk
+          if-no-files-found: error
