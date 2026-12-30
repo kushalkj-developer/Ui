@@ -1,8 +1,0 @@
-{
-  global:
-    createEffect;
-    queryEffect;
-    destroyEffect;
-  local:
-    *;
-};
