@@ -2461,7 +2461,7 @@ BL_LIGHTS=0
 case "$(head -n 1 "$STAGE/data/oneos_bl_usc" 2>/dev/null)" in
     false) BL_LIGHTS=1 ;;
     true) BL_LIGHTS=0 ;;
-    *) case "$(getprop ro.product.model)" in SM-A155*|SM-A156*|SM-A165*|SM-A166*|SM-A175*|SM-A176*|SM-A245*|SM-A266*|SM-A346*|SM-A356*) BL_LIGHTS=1 ;; esac ;;
+    *) case "$(getprop ro.product.model)" in SM-A155*|SM-A156*|SM-A165*|SM-A166*|SM-A175*|SM-A176*|SM-E176*|SM-A245*|SM-A266*|SM-A346*|SM-A356*) BL_LIGHTS=1 ;; esac ;;
 esac
 case "${ONEOS_GUEST_BL_LIGHTS:-}" in 0|1) BL_LIGHTS=$ONEOS_GUEST_BL_LIGHTS ;; esac
 # The curve by the lights HAL's scale: not for HyperOS or OriginOS (their own brightness code).
